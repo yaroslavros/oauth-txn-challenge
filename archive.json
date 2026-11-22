@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-03T05:14:15.757009+00:00",
+  "timestamp": "2026-11-22T04:57:17.398021+00:00",
   "repo": "yaroslavros/oauth-txn-challenge",
   "labels": [
     {
@@ -464,6 +464,94 @@
       "updatedAt": "2026-10-29T20:38:46Z",
       "closedAt": null,
       "comments": []
+    },
+    {
+      "number": 31,
+      "id": "I_kwDOSSp7CM8AAAABg0hT9w",
+      "title": "\"agent\" vs \"client\"",
+      "url": "https://github.com/yaroslavros/oauth-txn-challenge/issues/31",
+      "state": "OPEN",
+      "author": "njwatson32",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Why are \"agent\" and \"client\" considered separate entities in this draft? The agent is an implementation detail of the client, and this draft works equally well in the non-agentic space.\n\nI would move all references of agents to non-normative sections like Intro and Examples.",
+      "createdAt": "2026-11-19T19:36:49Z",
+      "updatedAt": "2026-11-19T19:36:49Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 32,
+      "id": "I_kwDOSSp7CM8AAAABg0iH_A",
+      "title": "Challenge Capability Signal",
+      "url": "https://github.com/yaroslavros/oauth-txn-challenge/issues/32",
+      "state": "OPEN",
+      "author": "njwatson32",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "1. It'd be great to align this mechanism with https://mcguinness.github.io/draft-mcguinness-oauth-client-capabilities/draft-mcguinness-oauth-client-capabilities.html so we don't have an explosion of new capability headers/parameters.\n\n2. In the following paragraph:\n>  A protected resource MUST NOT return a transaction authorization\n   challenge, or a response requesting establishment of a binding key as\n   defined in Section 4.4.2, unless the request includes an Accept-Txn-\n   Challenge header field with a true value, or the protected resource\n   has out-of-band knowledge that the client supports this\n   specification.\n\nI think this should be downgraded to SHOULD NOT.  It's already written as \"MUST NOT ... unless ...\" [a condition that's not interoperably checkable], which is basically a SHOULD.\n\nI also think there are likely to be cases where the RS has nothing more sensible to do even when `Accept-Txn-Challenge` is missing than to just throw an error and hope the client can manage it (e.g. with LLM logic).",
+      "createdAt": "2026-11-19T19:37:39Z",
+      "updatedAt": "2026-11-19T19:37:39Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 33,
+      "id": "I_kwDOSSp7CM8AAAABg0ia3Q",
+      "title": "HTTP error code for transaction_challenge",
+      "url": "https://github.com/yaroslavros/oauth-txn-challenge/issues/33",
+      "state": "OPEN",
+      "author": "njwatson32",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "> A protected resource SHOULD use status code 401 when the request was\n   understood but requires additional transaction-specific\n   authorization.  Other status codes MAY be used when appropriate for\n   the application protocol.\n\nI think 403 makes more sense. Authn was fine. It's further authz that's required. At the very least I think an extra line is needed to say that clients MUST accept `transaction_challenge` on any 4xx error code.",
+      "createdAt": "2026-11-19T19:37:56Z",
+      "updatedAt": "2026-11-19T19:37:56Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 34,
+      "id": "I_kwDOSSp7CM8AAAABg0kKBQ",
+      "title": "Client support for DTR on `txn-authz-challenge` should be required",
+      "url": "https://github.com/yaroslavros/oauth-txn-challenge/issues/34",
+      "state": "OPEN",
+      "author": "njwatson32",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "A client that gets a transaction challenge should be required to support DTR, even if all \"support\" means is knowing how to fail gracefully when a deferral_code is returned. A new grant type is being defined so it does not need to be opt in. completion_mode was added to DTR to account for its use on existing grant types.",
+      "createdAt": "2026-11-19T19:39:34Z",
+      "updatedAt": "2026-11-19T19:39:34Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 35,
+      "id": "I_kwDOSSp7CM8AAAABg0kXMA",
+      "title": "[nit] Relation to step-up auth",
+      "url": "https://github.com/yaroslavros/oauth-txn-challenge/issues/35",
+      "state": "OPEN",
+      "author": "njwatson32",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "In the intro\n\n> This mechanism is complementary to OAuth step-up authentication\n   defined in [OAUTH-STEP-UP].  Step-up authentication enables a\n   protected resource to require stronger or fresher authentication of a\n   user.  A transaction authorization challenge instead requests\n   authorization for a specific transaction.\n\nIt may be worth acknowledging that txn-challenge could technically be used to implement step-up auth if the AS defined a RAR type for step-up auth. Txn-challenge is extremely flexible and can be used as a generic pipe from RS -> AS to accomplish basically anything.",
+      "createdAt": "2026-11-19T19:39:45Z",
+      "updatedAt": "2026-11-19T22:12:16Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "njwatson32",
+          "authorAssociation": "NONE",
+          "body": "I should clarify that the reason I bothered to open this nit is less about the specific nit itself and more to ask whether the authors want to be opinionated about the \"right\" way to use this protocol feature (in a non-normative way, of course).",
+          "createdAt": "2026-11-19T22:12:16Z",
+          "updatedAt": "2026-11-19T22:12:16Z"
+        }
+      ]
     }
   ],
   "pulls": [
