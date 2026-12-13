@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-22T04:57:17.398021+00:00",
+  "timestamp": "2026-12-13T11:33:53.050882+00:00",
   "repo": "yaroslavros/oauth-txn-challenge",
   "labels": [
     {
@@ -552,6 +552,22 @@
           "updatedAt": "2026-11-19T22:12:16Z"
         }
       ]
+    },
+    {
+      "number": 36,
+      "id": "I_kwDOSSp7CM8AAAABnjywiA",
+      "title": "Use case: resource-originated payee warning requiring human presentation",
+      "url": "https://github.com/yaroslavros/oauth-txn-challenge/issues/36",
+      "state": "OPEN",
+      "author": "arjun2075",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "The draft lets a protected resource issue a signed transaction challenge containing structured `authorization_details` and a human-readable `reason`, which an agent relays without modification. A payment-related use case may be worth naming.\n\nFor euro credit transfers where the payer supplies the IBAN and name, Article 5c(1)(a) of the SEPA Regulation, as inserted by Regulation (EU) 2024/886, requires the payer's PSP to notify the payer of a mismatch and warn of the risk before authorization. The allocation differs where a regulated PISP supplies the details (Article 5c(2)). In the UK APP scam reimbursement framework, a consumer's grossly negligent disregard of a qualifying specific intervention by the sending PSP or a competent national authority can affect reimbursement, subject to the applicable conditions and vulnerability protection (PS25/5 \u00a7\u00a73.40\u20133.43). Where an agent mediates the interaction, a warning intended for the payer might reach the agent's interface without establishing that it was presented to the payer.\n\nA transaction challenge could carry such resource-originated content. Three aspects of -01 appear relevant:\n\n1. Client-side display of the challenge is optional (MAY). The authorization server SHOULD give the approving party sufficient information about the operation and MUST obtain any approval that is required; the baseline does not expressly require display of the signed `reason` to a human.\n2. Human-out-of-the-loop operation is a supported deployment mode. The protocol does not itself require a human to be involved for a particular warning use case; local policy or a profile may impose further requirements.\n3. The resulting access token binds authorization to the challenged operation. Baseline token requirements do not appear to require an attestation that the signed `reason` was presented to the intended human.\n\nTwo questions:\n\n- Would an application profile benefit from a resource indication that successful authorization requires presentation to a specified human, with issuance withheld if that condition cannot be satisfied? Issue #24 addresses the related but distinct question of the interaction path when a human is already using the client.\n- Could the token or a companion artifact carry an authenticated assertion of which challenge content was presented, to whom, when, and any response, without equating presentation with comprehension or legal consent?\n\nI can provide the relevant payment-rule references if useful.",
+      "createdAt": "2026-12-11T17:00:05Z",
+      "updatedAt": "2026-12-11T17:00:05Z",
+      "closedAt": null,
+      "comments": []
     }
   ],
   "pulls": [
