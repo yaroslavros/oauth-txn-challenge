@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-13T11:33:53.050882+00:00",
+  "timestamp": "2026-12-20T03:34:40.545713+00:00",
   "repo": "yaroslavros/oauth-txn-challenge",
   "labels": [
     {
@@ -477,9 +477,17 @@
       "labels": [],
       "body": "Why are \"agent\" and \"client\" considered separate entities in this draft? The agent is an implementation detail of the client, and this draft works equally well in the non-agentic space.\n\nI would move all references of agents to non-normative sections like Intro and Examples.",
       "createdAt": "2026-11-19T19:36:49Z",
-      "updatedAt": "2026-11-19T19:36:49Z",
+      "updatedAt": "2026-12-18T12:24:17Z",
       "closedAt": null,
-      "comments": []
+      "comments": [
+        {
+          "author": "marcusdacoregio",
+          "authorAssociation": "NONE",
+          "body": "Another use case for relaxing the distinction between Agent and Client is an architecture using OAuth 2.0 Token Exchange ([RFC 8693](https://www.rfc-editor.org/info/rfc8693/)).\n\nConsider an Agent that receives delegated authority from an upstream Client but performs a token exchange before accessing a downstream Resource Server. The resulting access token identifies the delegating subject, the Agent as the actor, and might be sender-constrained to the Agent's own key.\n\nIn this architecture, the Agent is already acting as an OAuth client towards the downstream Authorization Server.\n\nWhen the Resource Server issues a transaction authorization challenge, requiring the Agent to relay it to the original upstream Client seems unnecessary, particularly when the Authorization Server can obtain approval through an independent out-of-band interaction.\n\nDirect redemption by the Agent would also potentially resolve the key-binding conflict with Deferred Token Response described in [Section 5.2](https://datatracker.ietf.org/doc/html/draft-rosomakho-oauth-txn-challenge/#section-5.2), since the Agent can use the same key for the token exchange, transaction challenge redemption and subsequent resource access.\n\nCould the specification define Client and Agent roles relative to the particular OAuth exchange, rather than requiring them to be distinct architectural entities?\n\nThe Authorization Server would still need to ensure that transaction challenge redemption is consistent with the original delegation context and does not bypass any required approval or delegation restrictions.",
+          "createdAt": "2026-12-18T11:57:51Z",
+          "updatedAt": "2026-12-18T12:24:17Z"
+        }
+      ]
     },
     {
       "number": 32,
@@ -1792,6 +1800,32 @@
           "comments": []
         }
       ]
+    },
+    {
+      "number": 37,
+      "id": "PR_kwDOSSp7CM8AAAABYNehuQ",
+      "title": "Make the client the protocol role, with optional challenge relay",
+      "url": "https://github.com/yaroslavros/oauth-txn-challenge/pull/37",
+      "state": "OPEN",
+      "author": "mcguinness",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Addresses #31.\n\nRemoves \"agent\" as a protocol role. Roles are defined by the exchange: the **client** presents the challenge to the authorization server named in `aud`; the **requester** sends the triggering request and presents the access token, and is the client unless it relays the challenge to one. Agents remain only in the Introduction, use cases, and examples. Relay is kept as an optional **Challenge Relay** section (replacing Agent Relay), because the `cnf` key-binding text depends on that case.\n\n**Changes**\n- **Client and requester** (2cd1615, 32de2c4): drop the Agent definition; define Requester and what \"client\" means; redraw the architecture figure and flow; re-subject the capability signal, relay, Client Processing, Authorization Server Processing, token response, Token Presentation, and Security Considerations text.\n- **Capability signal** (0112174): one rule on the requester, since a sender cannot know whether it will be the client or relay until `aud` arrives.\n- **Direct presentation** (6ea22be, 648faca): a requester that is a client of the `aud` authorization server, for example after token exchange, MAY present the challenge itself if that authorization server permits the grant, using one key throughout. It SHOULD relay instead when the client it works for, or its user, needs to decline before disclosure.\n- **Relay and key binding** (78f9f08): relay needs a `cnf` binding key for the requester to present a sender-constrained token; relay through a public client depends on the Deferred Token Response conflict.\n- **Deferral binding** (affc51f, 75a285e): a client holding the `jkt` key SHOULD use it for DPoP proofs on the grant request and polls, so DTR binds the `deferral_code` and access token to the `cnf` key. The editor's note stays for the remaining cases (relayed challenge, `x5t#S256`).\n- **Token return** (b08bdb3, def7242): the client returns the token to the requester, MAY be through intermediate parties, which MUST NOT modify or use it.\n- **Delegation** (d86c2bc, 86760c9): if the authorization server knows of restrictions on the delegation in the requester context, it MUST NOT issue a token for an operation they prohibit; approval extends delegated authority only where they permit.\n- **Security Considerations** (f601fc1): presenting a challenge is not approval; an unrelayed challenge cannot be declined by the client the requester works for before disclosure.\n\n**Normative changes** (keyword count 125 \u2192 129)\n- Each relay requirement keeps its keyword and condition; only the actor changes.\n- Folded duplicate: \"each agent that relays the challenge MUST relay it without modification\".\n- Capability signal: one MUST NOT on the requester, whose condition is the union of the previous client and relay conditions.\n- Tightened: intermediate parties MUST NOT use the access token at all (previously: not for a different transaction).\n- Widened: authorization servers (and, in Security Considerations, clients) must not rely on any unprotected description of the operation, not only an agent's.\n- Now unconditional: \"The client MUST NOT use the access token for a different transaction, \u2026\" previously sat in the agent-delegation paragraph.\n- New: the delegation MUST NOT; MAY present directly; SHOULD relay when decline-before-disclosure is needed; SHOULD use the `jkt` key at the token endpoint.\n\n**Notes**\n- Changes only the actor in sentences also discussed in #8, #30, and #32; keyword levels there and the re-binding question are untouched.\n- Not addressed here (pre-existing): the Authorization Server Processing exemption from DPoP \"on a poll\" conflicts with DTR-01 Section 11.1 when the grant request carried a proof.\n- Based on `main` (50787f6); builds cleanly with `kramdown-rfc` and `xml2rfc`.\n",
+      "createdAt": "2026-12-19T05:14:21Z",
+      "updatedAt": "2026-12-19T05:35:13Z",
+      "baseRepository": "yaroslavros/oauth-txn-challenge",
+      "baseRefName": "main",
+      "baseRefOid": "50787f605bdc584d74721badcd581cb676e3e757",
+      "headRepository": "mcguinness/oauth-txn-challenge",
+      "headRefName": "txn-client-role",
+      "headRefOid": "75a285ecbaf466d9f31b14e2907feec1ab80f9ca",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
     }
   ]
 }
